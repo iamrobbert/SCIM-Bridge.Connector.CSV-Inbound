@@ -58,7 +58,7 @@ To send users to Entra, set the endpoint and credentials in `deploy/docker-compo
 
 ```bash
 dotnet test
-docker build --secret id=feed_token,env=SCIMBRIDGE_FEED_TOKEN -f hosts/ScimBridge.Host.Csv/Dockerfile -t scim-bridge-csv .
+docker build -f hosts/ScimBridge.Host.Csv/Dockerfile -t scim-bridge-csv .
 ```
 
 | Path | What it is |
@@ -69,9 +69,4 @@ docker build --secret id=feed_token,env=SCIMBRIDGE_FEED_TOKEN -f hosts/ScimBridg
 
 ## Packages
 
-The SCIM Bridge packages come from the feed in `nuget.config`, GitHub Packages, which needs a token to install:
-
-- **On your machine and for `docker build`:** put a GitHub personal access token (classic) with the `read:packages` scope in the environment variable `SCIMBRIDGE_FEED_TOKEN`.
-- **In GitHub Actions:** give this repository access in the settings of each `ScimBridge.*` package (Manage Actions access), or store such a token as the repository secret `SCIMBRIDGE_FEED_TOKEN`.
-
-The version is `ScimBridgeVersion` in `Directory.Build.props`.
+The SCIM Bridge packages come from nuget.org. Their version is `ScimBridgeVersion` in `Directory.Build.props`.
