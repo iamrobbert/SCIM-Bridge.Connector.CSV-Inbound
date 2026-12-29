@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>ScimBridge.Host.Csv</AssemblyName>
+    <!-- Windows needs ICU to know names like Europe/Amsterdam in Inbound__TimeZone; the "extra" image has it too. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="ScimBridge.Core" Version="$(ScimBridgeVersion)" />
+    <ProjectReference Include="..\..\src\ScimBridge.Connectors.Csv\ScimBridge.Connectors.Csv.csproj" />
+  </ItemGroup>
+</Project>

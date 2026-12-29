@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <NoWarn>$(NoWarn);xUnit1051</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="xunit.v3" Version="4.0.3" />
+    <PackageReference Include="ScimBridge.TestKit" Version="$(ScimBridgeVersion)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ScimBridge.Connectors.Csv\ScimBridge.Connectors.Csv.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\deploy\csv\users.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

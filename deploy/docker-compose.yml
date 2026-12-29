@@ -1,0 +1,27 @@
+# Imports deploy/csv/users.csv into Entra. Starts as a dry run, which reads the file and sends nothing.
+# Building needs a token for the package feed in SCIMBRIDGE_FEED_TOKEN; see the README.
+#   docker compose -f docker-compose.yml run --rm --build scim-bridge-csv import     one import
+#   docker compose -f docker-compose.yml up --build                                  on the schedule
+# To send users to Entra, remove Inbound__DryRun and set the endpoint and credentials.
+# See https://github.com/iamrobbert/SCIM-Bridge/blob/main/docs/inbound-provisioning.md. Exactly one replica: each one runs its own schedule.
+services:
+  scim-bridge-csv:
+    build:
+      context: ..
+      dockerfile: hosts/ScimBridge.Host.Csv/Dockerfile
+      secrets: [feed_token]
+    environment:
+      Csv__Path: /data/users.csv
+      Inbound__DryRun: "true"
+      Inbound__Schedule: "0 */4 * * *"
+      Inbound__TimeZone: Europe/Amsterdam
+      # Inbound__Endpoint: https://graph.microsoft.com/v1.0/servicePrincipals/<id>/synchronization/jobs/<job-id>/bulkUpload
+      # Inbound__Auth__Method: ClientSecret
+      # Inbound__Auth__TenantId: <tenant-id>
+      # Inbound__Auth__ClientId: <app-id>
+      # Inbound__Auth__ClientSecret: ${INBOUND_CLIENT_SECRET:?Set INBOUND_CLIENT_SECRET}
+    volumes:
+      - ./csv:/data:ro
+secrets:
+  feed_token:
+    environment: SCIMBRIDGE_FEED_TOKEN

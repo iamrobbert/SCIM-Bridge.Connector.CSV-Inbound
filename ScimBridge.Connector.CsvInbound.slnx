@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/hosts/">
+    <Project Path="hosts/ScimBridge.Host.Csv/ScimBridge.Host.Csv.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/ScimBridge.Connectors.Csv/ScimBridge.Connectors.Csv.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ScimBridge.Connectors.Csv.Tests/ScimBridge.Connectors.Csv.Tests.csproj" />
+  </Folder>
+</Solution>
