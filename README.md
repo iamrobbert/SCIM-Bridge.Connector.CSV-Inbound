@@ -70,3 +70,7 @@ docker build -f hosts/ScimBridge.Host.Csv/Dockerfile -t scim-bridge-csv .
 ## Packages
 
 The SCIM Bridge packages come from nuget.org. Their version is `ScimBridgeVersion` in `Directory.Build.props`.
+
+## License
+
+[MIT](LICENSE)
