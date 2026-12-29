@@ -2,7 +2,7 @@
 #   docker compose -f docker-compose.yml run --rm --build scim-bridge-csv import     one import
 #   docker compose -f docker-compose.yml up --build                                  on the schedule
 # To send users to Entra, remove Inbound__DryRun and set the endpoint and credentials.
-# See https://github.com/iamrobbert/SCIM-Bridge.Core/blob/main/docs/inbound-provisioning.md. Exactly one replica: each one runs its own schedule.
+# See https://github.com/iamrobbert/SCIM-Bridge/blob/main/docs/inbound-provisioning.md. Exactly one replica: each one runs its own schedule.
 services:
   scim-bridge-csv:
     build:

@@ -2,7 +2,7 @@
 
 Imports users from one CSV file into Entra, for example an HR export on a file share. On every run it reads the whole file again, changed or not. Entra finds nothing to update for users that stayed the same.
 
-It only imports: it serves no SCIM endpoints and never writes to, moves or remembers the file. How the import itself works, and what to set up in Entra, is in [Importing users into Entra](https://github.com/iamrobbert/SCIM-Bridge.Core/blob/main/docs/inbound-provisioning.md) in the [SCIM Bridge](https://github.com/iamrobbert/SCIM-Bridge.Core) repository.
+It only imports: it serves no SCIM endpoints and never writes to, moves or remembers the file. How the import itself works, and what to set up in Entra, is in [Importing users into Entra](https://github.com/iamrobbert/SCIM-Bridge/blob/main/docs/inbound-provisioning.md) in the [SCIM Bridge](https://github.com/iamrobbert/SCIM-Bridge) repository.
 
 ## Settings
 
@@ -52,7 +52,7 @@ This imports the sample file, `deploy/csv/users.csv`, as a dry run: it reads and
 docker compose -f deploy/docker-compose.yml run --rm --build scim-bridge-csv import
 ```
 
-To send users to Entra, set the endpoint and credentials in `deploy/docker-compose.yml`. All `Inbound__*` settings are in the [configuration reference](https://github.com/iamrobbert/SCIM-Bridge.Core/blob/main/docs/configuration.md#import-into-entra).
+To send users to Entra, set the endpoint and credentials in `deploy/docker-compose.yml`. All `Inbound__*` settings are in the [configuration reference](https://github.com/iamrobbert/SCIM-Bridge/blob/main/docs/configuration.md#import-into-entra).
 
 ## Develop
 
