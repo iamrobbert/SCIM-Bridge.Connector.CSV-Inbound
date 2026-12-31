@@ -44,6 +44,7 @@ public sealed class CsvConnector(IOptions<CsvOptions> options) : IUserImporter
                 $"{settings.Path} has no column {string.Join(", ", missing)}. Check the header row and Csv__Delimiter ('{settings.Delimiter}').");
         }
 
+        var skipped = 0;
         for (var row = 1; !csv.EndOfData; row++)
         {
             context.CancellationToken.ThrowIfCancellationRequested();
@@ -54,6 +55,7 @@ public sealed class CsvConnector(IOptions<CsvOptions> options) : IUserImporter
             }
             catch (MalformedLineException)
             {
+                skipped++;
                 log.LogWarning("Skipped row {Row}: its quotes do not match", row);
                 continue;
             }
@@ -61,6 +63,7 @@ public sealed class CsvConnector(IOptions<CsvOptions> options) : IUserImporter
             // Also catches most half-written last lines of a file that is still being exported.
             if (fields.Length != header.Length)
             {
+                skipped++;
                 log.LogWarning("Skipped row {Row}: it has {Count} columns, the header has {Expected}", row, fields.Length, header.Length);
                 continue;
             }
@@ -70,12 +73,14 @@ public sealed class CsvConnector(IOptions<CsvOptions> options) : IUserImporter
 
             if (Get(Columns.EmployeeId) is not { } id)
             {
+                skipped++;
                 log.LogWarning("Skipped row {Row}: no {Column}", row, Columns.EmployeeId);
                 continue;
             }
             // Never guess: a wrong guess enables a leaver or locks out an employee.
             if (!bool.TryParse(Get(Columns.Active), out var active))
             {
+                skipped++;
                 log.LogWarning("Skipped employee {Id} in row {Row}: {Column} must be true or false", id, row, Columns.Active);
                 continue;
             }
@@ -83,6 +88,9 @@ public sealed class CsvConnector(IOptions<CsvOptions> options) : IUserImporter
             yield return ToUser(id, active, Get, column => log.LogWarning(
                 "Employee {Id} in row {Row}: {Column} is not a date like 2026-12-31, so it is left out", id, row, column));
         }
+
+        // The bridge only counts what the connector returns, so its own totals leave these rows out.
+        if (skipped > 0) log.LogWarning("Skipped {Skipped} rows of {Path}; the lines above say why", skipped, settings.Path);
     }
 
     private static ScimUser ToUser(string id, bool active, Func<string, string?> get, Action<string> badDate)

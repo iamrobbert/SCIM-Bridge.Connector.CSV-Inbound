@@ -1,4 +1,5 @@
 using System.Text;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
 namespace ScimBridge.Connectors.Csv.Tests;
@@ -16,11 +17,11 @@ public sealed class CsvConnectorTests : IDisposable
         return await Read(delimiter);
     }
 
-    private async Task<List<ScimUser>> Read(string delimiter = ",")
+    private async Task<List<ScimUser>> Read(string delimiter = ",", ScimRequestContext? context = null)
     {
         var connector = new CsvConnector(Options.Create(new CsvOptions { Path = _path, Delimiter = delimiter }));
         var users = new List<ScimUser>();
-        await foreach (var user in connector.ImportUsersAsync(ScimRequestContext.None)) users.Add(user);
+        await foreach (var user in connector.ImportUsersAsync(context ?? ScimRequestContext.None)) users.Add(user);
         return users;
     }
 
@@ -69,6 +70,32 @@ public sealed class CsvConnectorTests : IDisposable
             "E6,true,\"Bad\"quote,Row\n" +
             "E5,true,Cut");
         Assert.Equal("E4", Assert.Single(users).Id);
+    }
+
+    [Fact]
+    public async Task ReportsHowManyRowsItSkipped()
+    {
+        var log = new ListLogger();
+        var context = new ScimRequestContext("test", log, TestContext.Current.CancellationToken);
+        const string header = "employeeId,active,givenName,familyName\n";
+
+        await File.WriteAllTextAsync(_path, header + ",true,No,Id\nE2,yes,Unknown,Active\nE3,true,Good,Row\nE4,true,Cut", TestContext.Current.CancellationToken);
+        Assert.Single(await Read(context: context));
+        Assert.StartsWith("Skipped 3 rows", log.Messages.Last());
+
+        log.Messages.Clear();
+        await File.WriteAllTextAsync(_path, header + "E3,true,Good,Row\n", TestContext.Current.CancellationToken);
+        Assert.Single(await Read(context: context));
+        Assert.Empty(log.Messages);
+    }
+
+    private sealed class ListLogger : ILogger
+    {
+        public List<string> Messages { get; } = [];
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+        public bool IsEnabled(LogLevel logLevel) => true;
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter) =>
+            Messages.Add(formatter(state, exception));
     }
 
     [Fact]
