@@ -40,7 +40,9 @@ A file that is read while it is being written can end in a cut-off value. The ne
 | `hireDate` | No | `urn:ietf:params:scim:schemas:extension:scimbridge:1.0:User:hireDate` | `2026-12-31` or `2026-12-31T17:00:00+01:00`. A date without a time zone is UTC. Add the attribute in Entra and map it to `employeeHireDate`. |
 | `leaveDate` | No | `urn:ietf:params:scim:schemas:extension:scimbridge:1.0:User:leaveDate` | As above, for `employeeLeaveDateTime`. |
 
-A missing required column, or a missing file, fails the run. A skipped row is logged with its row number (the first row after the header is 1).
+A missing required column, or a missing file, fails the run. A skipped row is logged with its row number (the first row after the header is 1), and the number of skipped rows is logged at the end of the file. The `skipped` in the bridge's own last line does not include them.
+
+The file has no login name, so in Entra map `userPrincipalName` and `mailNickname` yourself; see step 3 of [Set up Entra](https://github.com/iamrobbert/SCIM-Bridge/blob/main/docs/inbound-provisioning.md#set-up-entra).
 
 The column names are fixed for now. They are meant to become configurable, because not every HR export can be changed; they live in `src/ScimBridge.Connectors.Csv/CsvColumns.cs` for that reason.
 
